@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+.next/
+dist/
+.env.local
+.env.production
+
+# General
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.pem

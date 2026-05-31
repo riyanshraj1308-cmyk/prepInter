@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": "prep-pilot",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "installCommand": "npm install",
+  "env": {
+    "NEXT_PUBLIC_API_URL": "@prep_pilot_api_url"
+  },
+  "regions": ["bom1"]
+}
