@@ -8,6 +8,14 @@ import uuid
 
 router = APIRouter()
 
+
+def _as_score(value) -> int:
+    """Coerce whatever the AI returned into an int score (never raises)."""
+    try:
+        return max(0, min(100, int(round(float(value)))))
+    except (TypeError, ValueError):
+        return 0
+
 @router.post("/guest")
 async def create_guest_session():
     """Create a guest session ID."""
@@ -28,11 +36,11 @@ async def get_my_stats(user=Depends(get_current_user)):
             categories_breakdown={}
         )
 
-    scores = [i.get("overall_score", 0) for i in interviews]
+    scores = [_as_score(i.get("overall_score", 0)) for i in interviews]
     all_categories = {}
     for interview in interviews:
         for cat, score in interview.get("category_scores", {}).items():
-            all_categories.setdefault(cat, []).append(score)
+            all_categories.setdefault(cat, []).append(_as_score(score))
 
     category_avgs = {k: round(sum(v)/len(v)) for k, v in all_categories.items()}
 

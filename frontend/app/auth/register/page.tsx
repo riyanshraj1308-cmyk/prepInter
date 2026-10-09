@@ -52,7 +52,7 @@ export default function RegisterPage() {
                 <label className="block text-xs uppercase tracking-widest text-[var(--text-muted)] mb-2">{label}</label>
                 <input
                   type={type} value={value} onChange={e => setter(e.target.value)} required
-                  className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--signal)]/50 transition-colors"
+                  className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-signal/50 transition-colors"
                 />
               </div>
             ))}

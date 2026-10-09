@@ -7,7 +7,7 @@ export default function Navbar() {
   const { user, logout } = useAuth()
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[var(--bg)]/80 backdrop-blur-md border-b border-[var(--border)]">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-ink-800/80 backdrop-blur-md border-b border-[var(--border)]">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link href="/" className="font-display text-xl tracking-tight">
           Prep<span className="text-[var(--signal)]">Pilot</span>

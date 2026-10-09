@@ -24,6 +24,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
   const [answer, setAnswer] = useState('')
   const [feedback, setFeedback] = useState<FeedbackData | null>(null)
   const [hint, setHint] = useState('')
+  const [actionError, setActionError] = useState('')
   const [loading, setLoading] = useState(false)
   const [hintLoading, setHintLoading] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -47,6 +48,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
     setAnswer('')
     setFeedback(null)
     setHint('')
+    setActionError('')
     setElapsed(0)
     setQuestionStart(Date.now())
   }
@@ -64,8 +66,9 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
       setFeedback(result.feedback)
       setScores(prev => [...prev, result.score])
       if (result.is_complete) setDone(true)
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
+      setActionError(e?.response?.data?.detail || 'Could not submit your answer. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -88,7 +91,10 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
     try {
       const { hint: h } = await getHint(params.id, { question_id: q.id, answer_so_far: answer })
       setHint(h)
-    } catch (e) { console.error(e) } finally { setHintLoading(false) }
+    } catch (e: any) {
+      console.error(e)
+      setActionError(e?.response?.data?.detail || 'Could not get a hint right now. Please try again.')
+    } finally { setHintLoading(false) }
   }
 
   const toggleSpeech = useCallback(() => {
@@ -118,7 +124,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-[var(--signal)]/30 border-t-[var(--signal)] rounded-full animate-spin mx-auto mb-4" />
+          <div className="w-8 h-8 border-2 border-signal/30 border-t-[var(--signal)] rounded-full animate-spin mx-auto mb-4" />
           <p className="text-[var(--text-muted)] text-sm">Loading your interview...</p>
         </div>
       </div>
@@ -145,7 +151,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
       </div>
 
       {/* Header */}
-      <div className="fixed top-0.5 left-0 right-0 z-40 bg-[var(--bg)]/90 backdrop-blur-sm border-b border-[var(--border)]">
+      <div className="fixed top-0.5 left-0 right-0 z-40 bg-ink-800/90 backdrop-blur-sm border-b border-[var(--border)]">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <div>
             <p className="font-display text-sm">{interview.job_title}</p>
@@ -185,7 +191,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <span className={`text-xs uppercase tracking-widest rounded-full px-3 py-1 ${
                 q.difficulty === 'easy' ? 'bg-green-500/10 text-green-400 border border-green-500/20' :
                 q.difficulty === 'medium' ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
-                'bg-[var(--rust)]/10 text-[var(--rust)] border border-[var(--rust)]/20'
+                'bg-rust/10 text-[var(--rust)] border border-rust/20'
               }`}>
                 {q.difficulty}
               </span>
@@ -201,7 +207,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[var(--signal)]/5 border border-[var(--signal)]/20 rounded-xl p-4 mb-4 flex gap-3"
+                className="bg-signal/5 border border-signal/20 rounded-xl p-4 mb-4 flex gap-3"
               >
                 <Lightbulb size={16} className="text-[var(--signal)] mt-0.5 shrink-0" />
                 <p className="text-sm text-[var(--text)] leading-relaxed">{hint}</p>
@@ -217,13 +223,13 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
                     onChange={e => setAnswer(e.target.value)}
                     placeholder="Type your answer here... or use the mic button to speak."
                     rows={7}
-                    className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 pr-14 text-[var(--text)] placeholder-[var(--text-muted)] text-sm resize-none focus:outline-none focus:border-[var(--signal)]/50 transition-colors"
+                    className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 pr-14 text-[var(--text)] placeholder-[var(--text-muted)] text-sm resize-none focus:outline-none focus:border-signal/50 transition-colors"
                   />
                   <button
                     onClick={toggleSpeech}
                     className={`absolute top-4 right-4 p-2 rounded-lg transition-colors ${
                       isListening
-                        ? 'bg-[var(--rust)]/20 text-[var(--rust)]'
+                        ? 'bg-rust/20 text-[var(--rust)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                     }`}
                     title="Toggle speech input"
@@ -236,7 +242,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
                   <button
                     onClick={handleHint}
                     disabled={hintLoading}
-                    className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] border border-[var(--border)] hover:border-[var(--signal)]/30 hover:text-[var(--signal)] rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] border border-[var(--border)] hover:border-signal/30 hover:text-[var(--signal)] rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50"
                   >
                     <Lightbulb size={14} />
                     {hintLoading ? 'Thinking...' : 'Get Hint'}
@@ -247,12 +253,18 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
                     className="flex-1 flex items-center justify-center gap-2 bg-[var(--signal)] text-[var(--bg)] font-semibold py-2.5 rounded-xl hover:bg-[var(--signal-dark)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                   >
                     {loading ? (
-                      <span className="w-4 h-4 border-2 border-[var(--bg)]/30 border-t-[var(--bg)] rounded-full animate-spin" />
+                      <span className="w-4 h-4 border-2 border-ink-800/30 border-t-[var(--bg)] rounded-full animate-spin" />
                     ) : (
                       <><Send size={14} /> Submit Answer</>
                     )}
                   </button>
                 </div>
+
+                {actionError && (
+                  <p className="text-[var(--rust)] text-sm bg-rust/10 border border-rust/20 rounded-xl px-4 py-2.5">
+                    {actionError}
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-4">

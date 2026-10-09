@@ -28,7 +28,7 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
 
   if (!data) return (
     <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-      <div className="w-8 h-8 border-2 border-[var(--signal)]/30 border-t-[var(--signal)] rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-signal/30 border-t-[var(--signal)] rounded-full animate-spin" />
     </div>
   )
 
@@ -53,7 +53,7 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
             <h1 className="font-display text-3xl mb-2">{s?.headline}</h1>
             <span className={`text-sm px-4 py-1.5 rounded-full border ${
               s?.readiness === 'ready' ? 'border-green-500/30 bg-green-500/10 text-green-400' :
-              'border-[var(--signal)]/30 bg-[var(--signal)]/10 text-[var(--signal)]'
+              'border-signal/30 bg-signal/10 text-[var(--signal)]'
             }`}>
               {READINESS_LABEL[s?.readiness] || 'Complete'}
             </span>
@@ -97,7 +97,7 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
                 ))}
               </ul>
             </div>
-            <div className="bg-[var(--surface)] border border-[var(--rust)]/20 rounded-2xl p-5">
+            <div className="bg-[var(--surface)] border border-rust/20 rounded-2xl p-5">
               <p className="text-xs uppercase tracking-widest text-[var(--rust)] mb-3">Work On</p>
               <ul className="space-y-2">
                 {(s?.top_improvements || []).map((imp: string, i: number) => (
@@ -112,7 +112,7 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
           {/* CTA */}
           <div className="flex gap-3">
             <Link href="/" className="flex-1">
-              <button className="w-full flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--text-muted)] py-3.5 rounded-xl hover:border-[var(--signal)]/30 hover:text-[var(--text)] transition-colors text-sm">
+              <button className="w-full flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--text-muted)] py-3.5 rounded-xl hover:border-signal/30 hover:text-[var(--text)] transition-colors text-sm">
                 <RotateCcw size={14} /> Try Another JD
               </button>
             </Link>

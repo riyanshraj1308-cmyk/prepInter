@@ -4,6 +4,7 @@ from core.database import get_db
 from core.security import get_optional_user
 from models.schemas import StartInterviewRequest, SubmitAnswerRequest, HintRequest
 from services import gemini_service
+from services.gemini_service import GeminiError
 from services.jd_parser import extract_job_title, fetch_jd_from_url
 from bson import ObjectId
 from datetime import datetime
@@ -11,6 +12,11 @@ import json
 import asyncio
 
 router = APIRouter()
+
+
+def _ai_error(e: GeminiError) -> HTTPException:
+    """Turn an AI-service failure into a clean JSON error for the client."""
+    return HTTPException(status_code=e.status_code, detail=str(e))
 
 def _serialize(doc: dict) -> dict:
     if "_id" in doc:
@@ -35,9 +41,12 @@ async def start_interview(
     job_title = extract_job_title(jd_text)
 
     # Generate questions via Gemini
-    questions = await gemini_service.generate_questions(
-        jd_text, body.difficulty.value, body.num_questions
-    )
+    try:
+        questions = await gemini_service.generate_questions(
+            jd_text, body.difficulty.value, body.num_questions
+        )
+    except GeminiError as e:
+        raise _ai_error(e)
 
     interview = {
         "user_id": user["sub"] if user else None,
@@ -84,12 +93,15 @@ async def submit_answer(
         raise HTTPException(404, "Question not found")
 
     # Evaluate the answer
-    feedback = await gemini_service.evaluate_answer(
-        question=question_obj["text"],
-        answer=body.answer,
-        key_points=question_obj.get("key_points", []),
-        job_context=interview["job_description"]
-    )
+    try:
+        feedback = await gemini_service.evaluate_answer(
+            question=question_obj["text"],
+            answer=body.answer,
+            key_points=question_obj.get("key_points", []),
+            job_context=interview["job_description"]
+        )
+    except GeminiError as e:
+        raise _ai_error(e)
 
     answer_record = {
         "question_id": body.question_id,
@@ -119,9 +131,12 @@ async def submit_answer(
         answers_text = [a["answer"] for a in all_answers]
         scores = [a["score"] for a in all_answers]
 
-        summary = await gemini_service.generate_overall_summary(
-            questions_text, answers_text, scores, interview["job_title"]
-        )
+        try:
+            summary = await gemini_service.generate_overall_summary(
+                questions_text, answers_text, scores, interview["job_title"]
+            )
+        except GeminiError as e:
+            raise _ai_error(e)
         await db.interviews.update_one(
             {"_id": ObjectId(interview_id)},
             {"$set": {
@@ -155,11 +170,14 @@ async def get_hint(interview_id: str, body: HintRequest, user=Depends(get_option
     if not question_obj:
         raise HTTPException(404, "Question not found")
 
-    hint = await gemini_service.generate_hint(
-        question=question_obj["text"],
-        answer_so_far=body.answer_so_far,
-        key_points=question_obj.get("key_points", [])
-    )
+    try:
+        hint = await gemini_service.generate_hint(
+            question=question_obj["text"],
+            answer_so_far=body.answer_so_far,
+            key_points=question_obj.get("key_points", [])
+        )
+    except GeminiError as e:
+        raise _ai_error(e)
     return {"hint": hint}
 
 @router.get("/{interview_id}/stream-feedback")
@@ -182,9 +200,18 @@ async def stream_feedback(
     if not question_obj:
         raise HTTPException(404, "Question not found")
 
+    # Fail fast: an error raised inside the generator would kill the stream mid-flight.
+    try:
+        gemini_service.require_api_key()
+    except GeminiError as e:
+        raise _ai_error(e)
+
     async def event_generator():
-        async for chunk in gemini_service.stream_feedback(question_obj["text"], answer):
-            yield f"data: {json.dumps({'text': chunk})}\n\n"
+        try:
+            async for chunk in gemini_service.stream_feedback(question_obj["text"], answer):
+                yield f"data: {json.dumps({'text': chunk})}\n\n"
+        except GeminiError as e:
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

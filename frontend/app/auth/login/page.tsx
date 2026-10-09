@@ -46,14 +46,14 @@ export default function LoginPage() {
               <label className="block text-xs uppercase tracking-widest text-[var(--text-muted)] mb-2">Email</label>
               <input
                 type="email" value={email} onChange={e => setEmail(e.target.value)} required
-                className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--signal)]/50 transition-colors"
+                className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-signal/50 transition-colors"
               />
             </div>
             <div>
               <label className="block text-xs uppercase tracking-widest text-[var(--text-muted)] mb-2">Password</label>
               <input
                 type="password" value={password} onChange={e => setPassword(e.target.value)} required
-                className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--signal)]/50 transition-colors"
+                className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-signal/50 transition-colors"
               />
             </div>
             {error && <p className="text-[var(--rust)] text-sm">{error}</p>}

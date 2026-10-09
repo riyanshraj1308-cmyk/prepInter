@@ -130,8 +130,8 @@ export default function HomePage() {
                     onClick={() => setDifficulty(d.value)}
                     className={`flex-1 py-3 px-2 rounded-xl border text-sm transition-all ${
                       difficulty === d.value
-                        ? 'border-[var(--signal)] bg-[var(--signal)]/10 text-[var(--signal)]'
-                        : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border)]/80'
+                        ? 'border-[var(--signal)] bg-signal/10 text-[var(--signal)]'
+                        : 'border-[var(--border)] text-[var(--text-muted)] hover:border-white/10'
                     }`}
                   >
                     <div className="font-medium text-xs">{d.label}</div>
@@ -173,7 +173,7 @@ export default function HomePage() {
           >
             {loading ? (
               <>
-                <span className="inline-block w-4 h-4 border-2 border-[var(--bg)]/30 border-t-[var(--bg)] rounded-full animate-spin" />
+                <span className="inline-block w-4 h-4 border-2 border-ink-800/30 border-t-[var(--bg)] rounded-full animate-spin" />
                 Generating your interview...
               </>
             ) : (
@@ -204,7 +204,7 @@ export default function HomePage() {
               transition={{ delay: 0.3 + i * 0.1 }}
               className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6"
             >
-              <div className="w-10 h-10 bg-[var(--signal)]/10 rounded-xl flex items-center justify-center mb-4">
+              <div className="w-10 h-10 bg-signal/10 rounded-xl flex items-center justify-center mb-4">
                 <Icon size={18} className="text-[var(--signal)]" />
               </div>
               <h3 className="font-display text-xl mb-2">{title}</h3>

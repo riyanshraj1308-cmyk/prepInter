@@ -28,10 +28,11 @@ export default function DashboardPage() {
 
   if (isLoading || !user) return null
 
+  const hasData = (stats?.total_interviews ?? 0) > 0
   const STAT_CARDS = [
     { icon: Target, label: 'Total Interviews', value: stats?.total_interviews ?? '—', color: 'text-[var(--signal)]' },
-    { icon: TrendingUp, label: 'Avg. Score', value: stats?.avg_score ? `${stats.avg_score}` : '—', color: 'text-blue-400' },
-    { icon: Award, label: 'Best Score', value: stats?.best_score ?? '—', color: 'text-green-400' },
+    { icon: TrendingUp, label: 'Avg. Score', value: hasData ? `${stats.avg_score}` : '—', color: 'text-blue-400' },
+    { icon: Award, label: 'Best Score', value: hasData ? stats.best_score : '—', color: 'text-green-400' },
   ]
 
   return (
@@ -98,7 +99,7 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 {interviews.map((iv) => (
                   <Link key={iv.id} href={`/interview/${iv.id}/results`}>
-                    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 hover:border-[var(--signal)]/30 transition-colors flex items-center justify-between">
+                    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 hover:border-signal/30 transition-colors flex items-center justify-between">
                       <div>
                         <p className="font-medium text-sm">{iv.job_title || 'Interview'}</p>
                         <p className="text-xs text-[var(--text-muted)] mt-0.5 capitalize">
